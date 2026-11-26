@@ -7,7 +7,7 @@ import org.mapstruct.Mapper;
 /**
  * Created by jt on 2019-05-31.
  */
-@Mapper(uses = {DateMapper.class})
+@Mapper(uses = {DateMapper.class}, componentModel = "spring") // ии добавил componentModel = "spring", можно было бы указать в плагине
 public interface BeerInventoryMapper {
 
     BeerInventory beerInventoryDtoToBeerInventory(BeerInventoryDto beerInventoryDTO);
