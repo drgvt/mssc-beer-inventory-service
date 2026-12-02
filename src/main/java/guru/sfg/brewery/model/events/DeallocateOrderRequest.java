@@ -1,3 +1,10 @@
+/*
+ * Этот DTO-класс представляет собой JMS-сообщение с запросом на отмену
+ * резервирования (возврат пива обратно на склад при отмене заказа),
+ * которое beer-order-service отправляет в очередь deallocate-order с
+ * вложенным заказом BeerOrderDto.
+ */
+
 package guru.sfg.brewery.model.events;
 
 import guru.sfg.brewery.model.BeerOrderDto;

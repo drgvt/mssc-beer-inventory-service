@@ -1,3 +1,9 @@
+/*
+ * Этот DTO-класс представляет собой JMS-сообщение с запросом на резервирование (аллокацию)
+ * пива на складе, которое beer-order-service отправляет в очередь allocate-order с вложенным
+ * заказом BeerOrderDto.
+ */
+
 package guru.sfg.brewery.model.events;
 
 import guru.sfg.brewery.model.BeerOrderDto;

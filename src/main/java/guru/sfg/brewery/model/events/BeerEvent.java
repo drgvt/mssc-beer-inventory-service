@@ -1,3 +1,10 @@
+/*
+ * Идентично BeerEvent в beer-service - это идентичная копия одного и того же
+ * базового класса в пакете guru.sfg.brewery.model.events, необходимая обоим
+ * сервисам, чтобы их наследник NewInventoryEvent имел одинаковую структуру и
+ * полное имя класса при передаче через ActiveMQ.
+ */
+
 package guru.sfg.brewery.model.events;
 
 import lombok.AllArgsConstructor;

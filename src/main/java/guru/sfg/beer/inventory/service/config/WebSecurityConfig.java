@@ -2,6 +2,11 @@
  * Код изменен - Класс WebSecurityConfigurerAdapter был полностью удалён в
  * Spring Security 6 (начиная со Spring Boot 3.0), поэтому теперь настройка
  * безопасности выполняется через бин SecurityFilterChain
+ *
+ * Этот конфигурационный класс настраивает Spring Security для inventory-service в
+ * современном синтаксисе Spring Boot 3: он отключает CSRF-защиту (для удобства работы REST API),
+ * требует обязательной аутентификации для абсолютно любого входящего HTTP-запроса и включает
+ * базовую аутентификацию по логину и паролю (HTTP Basic Auth).
  */
 package guru.sfg.beer.inventory.service.config;
 

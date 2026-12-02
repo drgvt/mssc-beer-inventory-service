@@ -13,6 +13,12 @@ import org.springframework.jms.support.converter.MessageType;
 @Configuration
 public class JmsConfig {
 
+    /*
+     * В каждом микросервисе объявлены константы только для тех очередей, в которые
+     * он сам отправляет сообщения или из которых читает (общая между с mssc-beer-service тут
+     * только new-inventory, а складские allocate-* не нужны пивоварне, как и validate-*
+     * не нужны складу).
+     */ 
     public static final String NEW_INVENTORY_QUEUE = "new-inventory";
     public static final String ALLOCATE_ORDER_QUEUE = "allocate-order";
     public static final String ALLOCATE_ORDER_RESPONSE_QUEUE = "allocate-order-response";
