@@ -1,3 +1,11 @@
+/*
+ * Этот сервис списывает заказанное пиво из партий на складе (allocateOrder — проходит
+ * по всем позициям заказа, забирает доступные банки из записей BeerInventory по UPC,
+ * удаляя опустевшие партии, и возвращает true только если удалось собрать 100% заказа),
+ * а при отмене заказа (deallocateOrder) просто создаёт и сохраняет в БД новые складские
+ * записи на количество ранее зарезервированных банок (quantityAllocated)
+ */
+
 package guru.sfg.beer.inventory.service.services;
 
 import guru.sfg.beer.inventory.service.domain.BeerInventory;
@@ -28,18 +36,18 @@ public class AllocationServiceImpl implements AllocationService {
         AtomicInteger totalOrdered = new AtomicInteger();
         AtomicInteger totalAllocated = new AtomicInteger();
 
-        beerOrderDto.getBeerOrderLines().forEach(beerOrderLine -> {
-            if ((((beerOrderLine.getOrderQuantity() != null ? beerOrderLine.getOrderQuantity() : 0)
-                    - (beerOrderLine.getQuantityAllocated() != null ? beerOrderLine.getQuantityAllocated() : 0)) > 0)) {
-                allocateBeerOrderLine(beerOrderLine);
+        beerOrderDto.getBeerOrderLines().forEach(beerOrderLine -> { // Перебирает все позиции (строки) в заказе
+            if ((((beerOrderLine.getOrderQuantity() != null ? beerOrderLine.getOrderQuantity() : 0) // Если заказано > 0...
+                    - (beerOrderLine.getQuantityAllocated() != null ? beerOrderLine.getQuantityAllocated() : 0)) > 0)) { // ...и зарезервировано меньше, чем заказано
+                allocateBeerOrderLine(beerOrderLine); // Вызывает резервирование для этой позиции
             }
-            totalOrdered.set(totalOrdered.get() + beerOrderLine.getOrderQuantity());
-            totalAllocated.set(totalAllocated.get() + (beerOrderLine.getQuantityAllocated() != null ? beerOrderLine.getQuantityAllocated() : 0));
+            totalOrdered.set(totalOrdered.get() + beerOrderLine.getOrderQuantity()); // Прибавляет заказанное по строке к общему итогу
+            totalAllocated.set(totalAllocated.get() + (beerOrderLine.getQuantityAllocated() != null ? beerOrderLine.getQuantityAllocated() : 0)); // Прибавляет зарезервированное к итогу
         });
 
         log.debug("Total Ordered: " + totalOrdered.get() + " Total Allocated: " + totalAllocated.get());
 
-        return totalOrdered.get() == totalAllocated.get();
+        return totalOrdered.get() == totalAllocated.get(); // Возвращает true, только если весь заказ собран на 100%
     }
 
     private void allocateBeerOrderLine(BeerOrderLineDto beerOrderLine) {
@@ -70,6 +78,11 @@ public class AllocationServiceImpl implements AllocationService {
 
     }
 
+    /*
+     * Этот метод проходит по всем строкам отменяемого заказа и для каждой создаёт и сохраняет
+     * в базу данных новую складскую запись BeerInventory с количеством банок, равным ранее
+     * зарезервированному числу (quantityAllocated), тем самым возвращая пиво обратно в свободный остаток.
+     */
     @Override
     public void deallocateOrder(BeerOrderDto beerOrderDto) {
         beerOrderDto.getBeerOrderLines().forEach(beerOrderLineDto -> {

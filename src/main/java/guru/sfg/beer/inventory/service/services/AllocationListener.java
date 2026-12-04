@@ -1,3 +1,10 @@
+/*
+ * Этот слушатель принимает из очереди allocate-order запрос на резервирование заказа
+ * (AllocateOrderRequest), пытается списать нужное количество банок через
+ * allocationService.allocateOrder(...), формирует ответ AllocateOrderResult с флагами
+ * нехватки запасов (pendingInventory) или сбоя (allocationError) и отправляет его обратно
+ * в очередь allocate-order-response.
+ */
 package guru.sfg.beer.inventory.service.services;
 
 import guru.sfg.beer.inventory.service.config.JmsConfig;
@@ -22,25 +29,25 @@ public class AllocationListener {
     @JmsListener(destination = JmsConfig.ALLOCATE_ORDER_QUEUE)
     public void listen(AllocateOrderRequest request){
         AllocateOrderResult.AllocateOrderResultBuilder builder = AllocateOrderResult.builder();
-        builder.beerOrderDto(request.getBeerOrderDto());
+        builder.beerOrderDto(request.getBeerOrderDto()); // сборка билдером поэтапно
 
         try{
             Boolean allocationResult = allocationService.allocateOrder(request.getBeerOrderDto());
 
             if (allocationResult){
-                builder.pendingInventory(false);
+                builder.pendingInventory(false); // все ок, пива хватило
             } else {
-                builder.pendingInventory(true);
+                builder.pendingInventory(true); // есть pending
             }
 
-            builder.allocationError(false);
+            builder.allocationError(false); // true - это когда что-то упало
         } catch (Exception e){
             log.error("Allocation failed for Order Id:" + request.getBeerOrderDto().getId());
             builder.allocationError(true);
         }
 
         jmsTemplate.convertAndSend(JmsConfig.ALLOCATE_ORDER_RESPONSE_QUEUE,
-                builder.build());
+                builder.build()); // завершение сборки
 
     }
 }
